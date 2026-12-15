@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.ai_venv/
+*.pyc
+.env
+

@@ -1,0 +1,52 @@
+# PYTHON SCRIPT CONTAINING THE EXCEL DATA
+import pathlib
+import pandas as pd
+import numpy as np
+
+DATA_DIR_PATH = pathlib.Path(__file__).parent.resolve()
+DATASHEET_PATH = DATA_DIR_PATH.joinpath("datasheet_2026.xlsx")
+
+
+# SHEET 1: RUNNING CONSTANTS
+
+# ENGINE DATA IN MM
+STROKE_MM = 104
+CONROD_LENGTH_MM = 158
+BORE_MM = 95.8
+COMPRESSION_RATIO = 17.5
+NUMBER_OF_CYLINDERS = 4
+DISPLACEMENT_TOTAL_L = NUMBER_OF_CYLINDERS * STROKE_MM/1e3 * (np.pi * (BORE_MM/1e3)**2 / 4) * 1e3
+DISPLACEMENT_VD_L = DISPLACEMENT_TOTAL_L / NUMBER_OF_CYLINDERS
+
+PISTON_MASS_KG = 1.46
+CONROD_MASS_KG = 1.40
+CRANKPIN_MASS_KG = 0.85
+RECIPROCATING_MASS_KG = PISTON_MASS_KG + 0.38 * CONROD_MASS_KG
+ROTATING_MASS_KG = CRANKPIN_MASS_KG + 0.62 * CONROD_MASS_KG
+
+
+# GAS CONSTANTS
+R_AIR = 287.05
+CP_EGR = 1038
+GAMMA_EGR = 1.4
+CV_EGR = CP_EGR / GAMMA_EGR
+LHV_FUEL = 42.5e6
+R_FUEL = 417
+
+# WATER VAPOUR SAT PRESSURE COEFFICIENTS
+A0_WATER = 0.611511
+A1_WATER = 0.0437968
+A2_WATER = 0.00155832
+A3_WATER = 0.000017571500000000003
+A4_WATER = 5.46832e-7
+
+
+# SHEET 2: STEADY STATE TESTS LOADING
+def load_measurements(filepath):
+    """Load the steady-state measurements in their original units."""
+    return pd.read_excel(
+        filepath,
+        sheet_name="Steady-state tests",
+        skiprows=[0, 1, 3],
+        usecols="A:J",
+    )
