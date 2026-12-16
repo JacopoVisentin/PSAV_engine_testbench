@@ -10,11 +10,11 @@ data = measurements.copy()
 # print(data.columns)
 
 
-def compute_uncorrected_power(df) -> None:
+def compute_uncorrected_power(df) -> list:
     df["P_dyno_W"] = df["T_dyno"] * 2*np.pi * df["n_engine"] / 60
     return df["P_dyno_W"]
 
-def compute_corrected_power_torque(df) -> None:
+def compute_corrected_power_torque(df) -> tuple:
     # pressures in kPa
     p_sat_Ta = (ds.A0_WATER
                 + ds.A1_WATER * df["T_snorkel"]
@@ -36,22 +36,27 @@ def compute_corrected_power_torque(df) -> None:
 
     mu_c = (f_a)**f_m
 
-
+    df["mu_c"] = mu_c
     df["T_corrected_Nm"] = mu_c * df["T_dyno"]
     df["P_corrected_W"] = mu_c * compute_uncorrected_power(data)
 
-def compute_eta_f(df) -> None:
+    return df["mu_c"], df["T_corrected_Nm"], df["P_corrected_W"]
+
+def compute_eta_f(df) -> list:
     df["eta_f"] = df["P_corrected_W"] / (df["qm_fuel"] / 3600) / (ds.LHV_FUEL)
+    return df["eta_f"]
 
-def compute_bsfc(df) -> None:
+def compute_bsfc(df) -> list:
     df["bsfc_g_kWh"] = 3600 / (df["eta_f"] * ds.LHV_FUEL * 1e-6)
+    return df["bsfc_g_kWh"]
 
-def compute_VE(df) -> None:
+def compute_VE(df) -> list:
     R_EGR = ds.CP_EGR * (ds.GAMMA_EGR - 1) / ds.GAMMA_EGR
     R_mix = (df["qm_air"] * ds.R_AIR + df["qm_EGR"] * R_EGR) / (df["qm_air"] + df["qm_EGR"])
 
     df["lambda_v"] = (2 / df["n_engine"] / 60)*(df["qm_air"] + df["qm_EGR"]) / (ds.DISPLACEMENT_TOTAL_L / 1e3) * (R_mix * (df["T_i_MF"] + 273.15) / ((df["p_i_MF"] + df["p_baro"])*100))
- 
+    
+    return df["lambda_v"]
 
 
 
@@ -59,12 +64,11 @@ def compute_VE(df) -> None:
 def plot_correction_factor(df) -> None:
     fig, ax = plt.subplots(figsize=(8, 5))
 
-    mu_c = df["P_dyno_W"]/df["P_corrected_W"]
-    ax.plot(df["n_engine"], mu_c, "", label="Correction factor")
+    ax.plot(df["n_engine"], df["mu_c"], "", label="Correction factor")
     ax.axhline(1, color="gray", linestyle="--", label="No correction")
 
     ax.set_xlabel("Engine speed [rpm]")
-    ax.set_ylabel("Correction factor μc [-]")
+    ax.set_ylabel(r"Correction factor $\mu_c$ [-]")
     ax.legend()
     ax.grid(True, alpha=0.3)
 
@@ -76,7 +80,8 @@ def plot_power_torque_separate(df) -> None:
 
     ax1.plot(df["n_engine"], df["T_dyno"], "", label="Measured")
     ax1.plot(df["n_engine"], df["T_corrected_Nm"], "", label="Corrected")
-    ax1.set_ylabel("Torque [N·m]")
+    ax1.set_ylabel("Torque [Nm]")
+    ax1.set_ylim(225, 450)
     ax1.legend()
     ax1.grid(True)
 
@@ -84,6 +89,7 @@ def plot_power_torque_separate(df) -> None:
     ax2.plot(df["n_engine"], df["P_corrected_W"] / 1000, "", label="Corrected")
     ax2.set_ylabel("Power [kW]")
     ax2.set_xlabel("Engine speed [rpm]")
+    ax2.set_ylim(20, 140)
     ax2.legend()
     ax2.grid(True)
 
@@ -106,8 +112,9 @@ def plot_power_torque_combined(df) -> None:
              label="Corrected power")
 
     ax1.set_xlabel("Engine speed [rpm]")
-    ax1.set_ylabel("Torque [N·m] | Power [kW]")
+    ax1.set_ylabel("Torque [Nm] | Power [kW]")
 
+    ax1.set_ylim(0, 450)
     ax1.legend(loc="upper right")
     ax1.grid(True, alpha=0.3)
 
@@ -167,11 +174,13 @@ def export_complete_dataset():
 ########################################
 
 # print(data.head())
-compute_uncorrected_power(data)
-compute_corrected_power_torque(data)
-compute_eta_f(data)
-compute_bsfc(data)
-compute_VE(data)
+P_dyno_W = compute_uncorrected_power(data)
+mu_c, T_corrected_Nm, P_corrected_W = compute_corrected_power_torque(data)
+eta_f = compute_eta_f(data)
+bsfc_g_kWh = compute_bsfc(data)
+lambda_v = compute_VE(data)
+
+print(data) # prints all data including the newly calculated results with all numerical values needed for the report
 
 plot_correction_factor(data)
 plot_power_torque_separate(data)
@@ -179,4 +188,3 @@ plot_power_torque_combined(data)
 plot_eta_f(data)
 plot_bsfc(data)
 plot_volumetric_efficiency(data)
-print(data.head())
