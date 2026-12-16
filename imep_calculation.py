@@ -13,7 +13,6 @@ inj1 = ifile["INJ1"]
 speed = ifile["SPEED"]
 
 steady_state_data = export_complete_dataset()
-# print(steady_state_data.columns)
 
 def compute_Vx_from_CA(cyl):
     theta = np.deg2rad(cyl["axis"])
@@ -108,13 +107,66 @@ def plot_generic(x_data, y_data, log= False):
     fig.tight_layout()
     plt.show()
 
-def plot_pressure_vs_CA(cyl, pressure_data, log = False):
+def plot_raw_pressures_vs_CA(cyl, pressure_data):
     fig, ax = plt.subplots(figsize=(6, 5))
-    ax.plot(cyl["axis"]+360, pressure_data, "", label=r"$p_{ensemble}$")
+    ax.plot(cyl["axis"]+360, pressure_data[:,:], "")
+    ax.set_xlim(300, 450)
+    ax.set_title("Raw unpegged in-cylinder pressure vs. CA°")
+    ax.set_xlabel("CA° [deg]")
+    ax.set_ylabel(r"Raw pressure $p_{\mathrm{raw}}$ [bar]")
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    plt.show()
+
+def plot_raw_pressures_vs_Vol(cyl, pressure_data):
+    V_x = compute_Vx_from_CA(cyl)
+    fig, ax = plt.subplots(figsize=(6, 5))
+    ax.plot(V_x * 1e6, pressure_data[:,:], "")
+    ax.set_title("Raw unpegged in-cylinder pressure vs. Volume")
+    ax.set_xlabel(r"Volume [$cm^3$]")
+    ax.set_ylabel(r"Raw pressure $p_{\mathrm{raw}}$ [bar]")
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    plt.show()
+
+def plot_ensemble_pressure_vs_CA(cyl, pressure_data, log = False):
+    fig, ax = plt.subplots(figsize=(6, 5))
+    ax.plot(cyl["axis"]+360, pressure_data, "", label=r"$p_{g}$")
     if log is True: 
         ax.set_yscale("log")
         ax.set_ylim(1, 1e3)
     ax.set_xlim(300, 450)
+    ax.set_title("Ensemble Pressure vs. CA°")
+    ax.set_xlabel("CA° [deg]")
+    ax.set_ylabel("Ensemble Pressure [bar]")
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    plt.show()
+
+def plot_ensemble_pressure_vs_Vol(cyl, pressure_data, loglog = False):
+    V_x = compute_Vx_from_CA(cyl)
+    fig, ax = plt.subplots(figsize=(6, 5))
+    ax.plot(V_x * 1e6, pressure_data, "", label=r"$p_{g}$")
+    if loglog is True: 
+        ax.set_yscale("log")
+        ax.set_xscale("log")
+    ax.set_title("Ensemble Pressure vs. Volume")
+    ax.set_xlabel(r"Volume [$cm^3$]")
+    ax.set_ylabel("Ensemble Pressure [bar]")
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+    fig.tight_layout()
+    plt.show()
+
+def plot_filtered_ensemble_pressure_vs_CA(cyl, pressure_data, log = False):
+    fig, ax = plt.subplots(figsize=(6, 5))
+    ax.plot(cyl["axis"]+360, pressure_data, "", label=r"$p_{g}$")
+    if log is True: 
+        ax.set_yscale("log")
+        ax.set_ylim(1, 1e3)
+    ax.set_xlim(300, 450)
+    ax.set_title("Filtered Ensemble Pressure vs. CA°")
     ax.set_xlabel("CA° [deg]")
     ax.set_ylabel("Pressure [bar]")
     ax.legend()
@@ -122,14 +174,15 @@ def plot_pressure_vs_CA(cyl, pressure_data, log = False):
     fig.tight_layout()
     plt.show()
 
-def plot_pressure_vs_Vol(cyl, pressure_data, loglog = False):
+def plot_filtered_ensemble_pressure_vs_Vol(cyl, pressure_data, loglog = False):
     V_x = compute_Vx_from_CA(cyl)
     fig, ax = plt.subplots(figsize=(6, 5))
-    ax.plot(V_x * 1e6, pressure_data, "", label=r"$p_{ensemble}$")
+    ax.plot(V_x * 1e6, pressure_data, "", label=r"$p_{g}$")
     if loglog is True: 
         ax.set_yscale("log")
         ax.set_xscale("log")
-    ax.set_xlabel(r"volume [$cm^3$]")
+    ax.set_title("Filtered Ensemble Pressure vs. Volume")
+    ax.set_xlabel(r"Volume [$cm^3$]")
     ax.set_ylabel("Pressure [bar]")
     ax.legend()
     ax.grid(True, alpha=0.3)
@@ -149,13 +202,22 @@ pmep = compute_pmep(cyl1, filtered_pressures)
 bmep = compute_bmep(cyl1, filtered_pressures)
 eta_m = compute_eta_m(cyl1, filtered_pressures)
 
-# plot_pressure_vs_CA(cyl1, filtered_pressures, False)
-# plot_pressure_vs_CA(cyl1, filtered_pressures, True)
-# plot_pressure_vs_Vol(cyl1, filtered_pressures, False)
-# plot_pressure_vs_Vol(cyl1, filtered_pressures, True)
 
-# print("imep gross: ", imep_gross, "[bar]")
-# print("imep net", imep_net, "[bar]")
-# print("pmep", pmep, "[bar]")
-# print("bmep", bmep, "[bar]")
-# print("eta_m", eta_m, "[-]")
+plot_raw_pressures_vs_CA(cyl1, cyl1["data"])
+plot_raw_pressures_vs_Vol(cyl1, cyl1["data"])
+
+plot_ensemble_pressure_vs_CA(cyl1, ensemble_avg_pressures, log=False)
+plot_ensemble_pressure_vs_CA(cyl1, ensemble_avg_pressures, log=True)
+plot_ensemble_pressure_vs_Vol(cyl1, ensemble_avg_pressures, loglog=False)
+plot_ensemble_pressure_vs_Vol(cyl1, ensemble_avg_pressures, loglog=True)
+
+plot_filtered_ensemble_pressure_vs_CA(cyl1, filtered_pressures, False)
+plot_filtered_ensemble_pressure_vs_CA(cyl1, filtered_pressures, True)
+plot_filtered_ensemble_pressure_vs_Vol(cyl1, filtered_pressures, False)
+plot_filtered_ensemble_pressure_vs_Vol(cyl1, filtered_pressures, True)
+
+print("imep gross: ", imep_gross, "[bar]")
+print("imep net", imep_net, "[bar]")
+print("pmep", pmep, "[bar]")
+print("bmep", bmep, "[bar]")
+print("eta_m", eta_m, "[-]")
