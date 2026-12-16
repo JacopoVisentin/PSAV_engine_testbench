@@ -38,7 +38,7 @@ def compute_corrected_power_torque(df) -> tuple:
 
     df["mu_c"] = mu_c
     df["T_corrected_Nm"] = mu_c * df["T_dyno"]
-    df["P_corrected_W"] = mu_c * compute_uncorrected_power(data)
+    df["P_corrected_W"] = mu_c * compute_uncorrected_power(df)
 
     return df["mu_c"], df["T_corrected_Nm"], df["P_corrected_W"]
 
@@ -134,6 +134,28 @@ def plot_eta_f(df) -> None:
     fig.tight_layout()
     plt.show()
 
+def plot_eta_f_vs_T(df) -> None:
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    ax.plot(df["T_corrected_Nm"], df["eta_f"], marker="o", markersize=5, label=r"$\eta_f$")
+    for _, row in df.iterrows():
+        if row["n_engine"] in [850, 3850]:
+            ax.annotate(
+                f'{int(row["n_engine"])} rpm',
+                (row["T_corrected_Nm"], row["eta_f"]),
+                textcoords="offset points",
+                xytext=(5, 5),
+                fontsize=9
+            )
+
+    ax.set_xlabel("Corrected Torque [Nm]")
+    ax.set_ylabel("Fuel Conversion Efficiency [-]")
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+
+    fig.tight_layout()
+    plt.show()
+
 def plot_bsfc(df) -> None:
     fig, ax = plt.subplots(figsize=(8, 5))
 
@@ -147,11 +169,54 @@ def plot_bsfc(df) -> None:
     fig.tight_layout()
     plt.show()
 
+def plot_bsfc_vs_T(df) -> None:
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    ax.plot(df["T_corrected_Nm"], df["bsfc_g_kWh"], marker="o", markersize=5, label="bsfc")
+    for _, row in df.iterrows():
+        if row["n_engine"] in [850, 3850]:
+            ax.annotate(
+                f'{int(row["n_engine"])} rpm',
+                (row["T_corrected_Nm"], row["bsfc_g_kWh"]),
+                textcoords="offset points",
+                xytext=(5, 5),
+                fontsize=9
+            )
+
+    ax.set_xlabel("Corrected Torque [Nm]")
+    ax.set_ylabel("Brake Specific Fuel Consumption [g/kWh]")
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+
+    fig.tight_layout()
+    plt.show()
+
 def plot_volumetric_efficiency(df) -> None:
     fig, ax = plt.subplots(figsize=(8, 5))
 
     ax.plot(df["n_engine"], df["lambda_v"], "", label=r"$\lambda_v$")
 
+    ax.set_xlabel("Engine speed [rpm]")
+    ax.set_ylabel("Volumetric Efficiency [-]")
+    ax.legend()
+    ax.grid(True, alpha=0.3)
+
+    fig.tight_layout()
+    plt.show()
+
+def plot_volumetric_efficiency_vs_T(df) -> None:
+    fig, ax = plt.subplots(figsize=(8, 5))
+
+    ax.plot(df["T_corrected_Nm"], df["lambda_v"], marker='o', markersize=5, label=r"$\lambda_v$")
+    for _, row in df.iterrows():
+        if row["n_engine"] in [850, 3850]:
+            ax.annotate(
+                f'{int(row["n_engine"])} rpm',
+                (row["T_corrected_Nm"], row["lambda_v"]),
+                textcoords="offset points",
+                xytext=(5, 5),
+                fontsize=9
+            )
     ax.set_xlabel("Engine speed [rpm]")
     ax.set_ylabel("Volumetric Efficiency [-]")
     ax.legend()
@@ -173,18 +238,23 @@ def export_complete_dataset():
 ########### RUNNING SECTION ############
 ########################################
 
-# print(data.head())
-P_dyno_W = compute_uncorrected_power(data)
-mu_c, T_corrected_Nm, P_corrected_W = compute_corrected_power_torque(data)
-eta_f = compute_eta_f(data)
-bsfc_g_kWh = compute_bsfc(data)
-lambda_v = compute_VE(data)
+if __name__ == "__main__":
 
-print(data) # prints all data including the newly calculated results with all numerical values needed for the report
+    # print(data.head())
+    P_dyno_W = compute_uncorrected_power(data)
+    mu_c, T_corrected_Nm, P_corrected_W = compute_corrected_power_torque(data)
+    eta_f = compute_eta_f(data)
+    bsfc_g_kWh = compute_bsfc(data)
+    lambda_v = compute_VE(data)
 
-plot_correction_factor(data)
-plot_power_torque_separate(data)
-plot_power_torque_combined(data)
-plot_eta_f(data)
-plot_bsfc(data)
-plot_volumetric_efficiency(data)
+    print(data) # prints all data including the newly calculated results with all numerical values needed for the report
+
+    plot_correction_factor(data)
+    plot_power_torque_separate(data)
+    plot_power_torque_combined(data)
+    plot_eta_f(data)
+    plot_eta_f_vs_T(data)
+    plot_bsfc(data)
+    plot_bsfc_vs_T(data)
+    plot_volumetric_efficiency(data)
+    plot_volumetric_efficiency_vs_T(data)
