@@ -225,6 +225,9 @@ def plot_volumetric_efficiency_vs_T(df) -> None:
     fig.tight_layout()
     plt.show()
 
+
+
+
 def export_complete_dataset():
     compute_uncorrected_power(data)
     compute_corrected_power_torque(data)
@@ -238,23 +241,21 @@ def export_complete_dataset():
 ########### RUNNING SECTION ############
 ########################################
 
-if __name__ == "__main__":
+# print(data.head())
+P_dyno_W = compute_uncorrected_power(data)
+mu_c, T_corrected_Nm, P_corrected_W = compute_corrected_power_torque(data)
+eta_f = compute_eta_f(data)
+bsfc_g_kWh = compute_bsfc(data)
+lambda_v = compute_VE(data)
 
-    # print(data.head())
-    P_dyno_W = compute_uncorrected_power(data)
-    mu_c, T_corrected_Nm, P_corrected_W = compute_corrected_power_torque(data)
-    eta_f = compute_eta_f(data)
-    bsfc_g_kWh = compute_bsfc(data)
-    lambda_v = compute_VE(data)
+print(data) # prints all data including the newly calculated results with all numerical values needed for the report
 
-    print(data) # prints all data including the newly calculated results with all numerical values needed for the report
-
-    plot_correction_factor(data)
-    plot_power_torque_separate(data)
-    plot_power_torque_combined(data)
-    plot_eta_f(data)
-    plot_eta_f_vs_T(data)
-    plot_bsfc(data)
-    plot_bsfc_vs_T(data)
-    plot_volumetric_efficiency(data)
-    plot_volumetric_efficiency_vs_T(data)
+# plot_correction_factor(data)
+# plot_power_torque_separate(data)
+# plot_power_torque_combined(data)
+# plot_eta_f(data)
+# plot_eta_f_vs_T(data)
+# plot_bsfc(data)
+# plot_bsfc_vs_T(data)
+# plot_volumetric_efficiency(data)
+# plot_volumetric_efficiency_vs_T(data)
